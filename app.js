@@ -183,6 +183,65 @@ const exampleShift=[{room:'203',by:'Cansu A.',time:'10:42',missing:[]},{room:'20
 function checklistPersist(){try{localStorage.setItem(checklistKey,JSON.stringify(checklistStore));localStorage.setItem(shiftKey,JSON.stringify(shiftStore))}catch(e){toast('Tarayıcıya kaydedilemedi')}}
 function ckRoom(){return state.rooms.find(x=>x.number===hkSelected)||state.rooms[0]}
 function ckProgress(entry){return checklistDefs.filter(x=>entry.answers[x.id]==='done'||entry.answers[x.id]==='missing').length}
+
+/* Stok ve Tedarik: referans tablo, filtreler, canlı etiketler, yerel satın alma demo akışı */
+let stockTab='Tümü',stockPrefill=null;
+const stockTypes=['Tümü','Sarf','Tekstil','Minibar','Teknik yedek'];
+const stockExamples=[
+ {id:'DEMO-STOCK-WATER',name:'Su',category:'Minibar',stock:300,min:200,unit:'adet',lead:2,demo:true},
+ {id:'DEMO-STOCK-CHOCOLATE',name:'Çikolata',category:'Minibar',stock:90,min:120,unit:'adet',lead:3,demo:true},
+ {id:'DEMO-STOCK-SODA',name:'Meşrubat',category:'Minibar',stock:180,min:150,unit:'adet',lead:2,demo:true}
+];
+function stockCategory(item){const cat=(item.category||'').toLocaleLowerCase('tr-TR');if(cat.includes('minibar'))return 'Minibar';if(cat.includes('tekstil'))return 'Tekstil';if(cat.includes('teknik')||cat.includes('demirbaş'))return 'Teknik yedek';return 'Sarf'}
+function stockState(item){return item.stock<item.min?{name:'Kritik',key:'critical',rank:0}:item.stock<item.min*1.25?{name:'Düşük',key:'low',rank:1}:{name:'Yeterli',key:'enough',rank:2}}
+function seedReferenceStock(){
+ let added=false;
+ for(const x of stockExamples){if(!state.inventory.some(it=>it.id===x.id||it.name===x.name&&it.category===x.category)){state.inventory.push({...x});added=true}}
+ if(added)save();
+}
+seedReferenceStock();
+function hotelStock(){
+ const all=state.inventory;
+ const critical=all.filter(i=>stockState(i).rank===0).length,low=all.filter(i=>stockState(i).rank===1).length;
+ const average=all.reduce((n,i)=>n+Number(i.lead||4),0)/(all.length||1);
+ const visible=all.filter(i=>(stockTab==='Tümü'||stockCategory(i)===stockTab)&&match(i.name,i.category)).slice().sort((a,b)=>stockState(a).rank-stockState(b).rank || a.stock/(a.min||1)-b.stock/(b.min||1));
+ return osWrap('<div class="stock-screen"><div class="stock-stats">'+[
+  ['Takip edilen kalem',all.length,'4 kategori'],
+  ['Kritik eşik altında',critical,'Sipariş gerekli'],
+  ['Eşiğe yaklaşan',low,'Takipte'],
+  ['Ortalama tedarik süresi',average.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+' gün','Sipariş sonrası']
+ ].map((x,i)=>'<div class="stock-stat os-panel"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>').join('')+'</div>'+
+ '<div class="stock-controls"><div class="stock-tabs">'+stockTypes.map(n=>'<button class="'+(stockTab===n?'active':'')+'" data-stock-tab="'+n+'">'+n+'</button>').join('')+'</div><button class="os-btn" id="stockAdd">Kalem ekle</button></div>'+
+ '<div class="stock-table-wrap os-panel"><table class="stock-table"><thead><tr><th>ÜRÜN</th><th>KATEGORİ</th><th>MEVCUT / KRİTİK EŞİK</th><th>DURUM</th><th>TEDARİK</th><th></th></tr></thead><tbody>'+
+ visible.map(item=>{const status=stockState(item),width=Math.min(100,Math.max(0,item.stock/Math.max(1,item.min*2)*100));return '<tr><td class="stock-name"><b>'+esc(item.name)+'</b></td><td>'+esc(stockCategory(item))+'</td><td><span class="stock-numbers">'+item.stock+' / '+item.min+'</span><div class="stock-meter"><span style="width:'+width+'%"></span></div></td><td><span class="stock-chip '+status.key+'">'+status.name+'</span></td><td>'+esc(String(item.lead||4))+' gün</td><td><button class="os-btn stock-purchase" data-stock-assign="'+esc(item.id)+'">Satın almaya ata</button></td></tr>'}).join('')+
+ (visible.length?'':'<tr><td colspan="6" class="stock-empty">Bu kategoride ürün bulunamadı.</td></tr>')+'</tbody></table></div><p class="stock-note">Örnek stok ve sipariş işlemleri yalnızca bu tarayıcıda çalışır.</p></div>');
+}
+function stockAssign(id){
+ const item=state.inventory.find(i=>i.id===id);if(!item)return;
+ const type=stockState(item);
+ stockPrefill={
+ title:item.name+' siparişini onayla',
+ code:'Stok / tedarik',
+ priority:type.rank===0?'high':type.rank===1?'medium':'low',
+ assigned_to:'Tüm Satın Alma ekibi',
+ description:'Mevcut '+item.stock+' / eşik '+item.min+'. Tedarik süresi '+(item.lead||4)+' gün.'
+ };
+ osGo('assign');
+}
+function stockNewItem(){
+ openModal('Yeni stok kalemi','<form class="os-modal" id="stockNewForm"><label>Ürün adı<input name="name" required maxlength="100"></label><label>Kategori<select name="category">'+stockTypes.slice(1).map(c=>'<option>'+c+'</option>').join('')+'</select></label><div class="os-fields"><label>Mevcut stok<input name="stock" required type="number" min="0" value="0"></label><label>Kritik eşik<input name="min" required type="number" min="1" value="10"></label></div><label>Tedarik süresi (gün)<input name="lead" type="number" min="1" value="4"></label><div class="os-actions"><button type="button" class="os-btn" id="stockCancel">Vazgeç</button><button class="os-btn red">Kaydet</button></div></form>');
+ $('stockCancel').onclick=closeModal;
+ $('stockNewForm').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));state.inventory.unshift({id:uid(),name:d.name,category:d.category,stock:Number(d.stock),min:Number(d.min),lead:Number(d.lead),unit:'adet'});save();closeModal();render();toast('Stok kalemi eklendi (yerel demo)')};
+}
+function stockBind(){
+ document.querySelectorAll('[data-stock-tab]').forEach(b=>b.onclick=()=>{stockTab=b.dataset.stockTab;render()});
+ document.querySelectorAll('[data-stock-assign]').forEach(b=>b.onclick=()=>stockAssign(b.dataset.stockAssign));
+ if($('stockAdd'))$('stockAdd').onclick=stockNewItem;
+ const f=$('osAssignForm');if(f&&stockPrefill){
+  for(const [k,v] of Object.entries(stockPrefill)){const field=f.elements[k];if(field){field.value=v;if(field.value!==v && field.tagName==='SELECT'){const option=[...field.options].find(x=>x.textContent===v);if(option)field.value=option.value}}}
+  stockPrefill=null;
+ }
+}
 function hkChecklist(){
  const r=ckRoom();if(!r)return '<p>Oda bulunamadı.</p>';hkSelected=r.number;
  const entry=checklistStore[r.number]||{answers:{},approved:false},done=ckProgress(entry),missing=checklistDefs.filter(x=>entry.answers[x.id]==='missing');
