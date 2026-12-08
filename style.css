@@ -163,3 +163,22 @@ body,body.dark{background:#f3f2e9!important;color:#211e18!important}
 .stock-note{margin:-10px 4px 0;color:#867b70;font-size:12px}
 @media(max-width:1100px){.stock-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-table-wrap{overflow-x:auto!important}.stock-table{min-width:970px}.stock-tabs button{padding:11px 14px}}
 @media(max-width:700px){.stock-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-tabs{flex-wrap:wrap;border-radius:16px}.stock-tabs button{padding:8px 12px;font-size:12px}.stock-controls>.os-btn{font-size:12px}}
+
+/* Referans görseller: bütün kayıt formlarında beyaz modal, köşe yuvarlaklığı ve Kapat */
+.modal-backdrop{background:rgba(32,29,25,.62)!important;z-index:100!important}
+.dialog{padding:0!important;width:min(650px,calc(100vw - 30px))!important;max-width:650px!important;border-radius:26px!important;box-shadow:0 24px 85px #241d1833!important;background:#fff!important}
+.dialog-head{padding:24px 28px!important;margin:0!important;border-bottom:1px solid #e2ded8;min-height:78px}
+.dialog-head h2{font-family:inherit!important;font-weight:650!important;color:#211e18!important;font-size:18px!important}
+#closeModal{border:1px solid #d1cec3!important;border-radius:12px!important;background:#fff!important;color:#211e18!important;padding:12px 18px!important;font:600 15px inherit!important;font-family:inherit!important}
+#modalBody{padding:27px 28px!important;color:#211e18!important}
+#modalBody .os-modal{gap:18px}
+#modalBody .os-modal label{font-size:14px;color:#211e18;font-weight:650}
+#modalBody .os-modal input,#modalBody .os-modal select,#modalBody .os-modal textarea{border:1px solid #cbc7bc;border-radius:12px;padding:15px;min-height:50px;box-sizing:border-box}
+#modalBody .os-modal textarea{min-height:125px}
+#modalBody .os-actions{border-top:1px solid #e2ded8;padding:20px 0 0;margin-top:4px}
+#modalBody .os-actions>.os-btn{font-weight:700!important;padding:14px 23px}
+#modalBody .os-actions>.red{background:#b53340!important;color:white!important}
+#modalBody .field{font-size:14px!important;color:#211e18!important}
+#modalBody .field input,#modalBody .field textarea,#modalBody .field select{background:white!important;border:1px solid #cbc7bc!important;border-radius:12px!important;padding:13px!important}
+#toast{background:#211e18!important;color:#fff!important;border-radius:12px!important}
+@media(max-width:700px){.dialog-head{padding:18px!important}#modalBody{padding:18px!important}}
