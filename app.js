@@ -155,7 +155,7 @@ function renderBoard(){
 }
 function renderDashboard(){const occupied=state.rooms.filter(r=>r.status==='occupied').length;return toolbar('Otelin Güncel Durumu','Operasyonlarını tek ekrandan takip et.')+`<div class="stats"><div class="stat"><span>Toplam Oda</span><strong>${state.rooms.length}</strong></div><div class="stat"><span>Dolu Oda</span><strong>${occupied}</strong></div><div class="stat"><span>Açık Görev</span><strong>${state.tasks.filter(t=>t.status!=='done').length}</strong></div><div class="stat"><span>Bekleyen Arıza</span><strong>${state.repairs.filter(t=>t.status!=='resolved').length}</strong></div></div><div class="panel"><h3>Son Görevler</h3>${state.tasks.slice(0,6).map(t=>`<div class="check-row"><span>${esc(t.title)}</span>${statusBadge(t.status)}<button class="tiny-btn" data-task="${esc(t.id)}">Aç</button></div>`).join('')}</div>`}
 function renderSchedule(){return toolbar('Günlük Plan','Görevleri saat ve durumlarına göre görüntüle.','Görev Ekle','task')+`<div class="panel">${state.tasks.filter(t=>match(t.title,t.assigned_to,t.time)).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(t=>`<div class="check-row"><b>${esc(t.time||'—')}</b><span>${esc(t.title)} <small>• ${esc(t.assigned_to)}</small></span>${statusBadge(t.status)}<button class="tiny-btn" data-task="${esc(t.id)}">Aç</button></div>`).join('')||'<div class="empty">Kayıt yok</div>'}</div>`}
-let hkSelected='101';
+let hkSelected='204';
 const hkStates=[['available','T','Temiz'],['dirty','K','Kirli'],['cleaning','KB','Kontrol bekliyor'],['inspected','KE','Kontrol edildi'],['occupied','RE','Rahatsız etmeyin'],['broken','A','Arızalı']];
 function hkStatus(r){return state.repairs.some(x=>x.status!=='resolved'&&String(x.location).trim()==='Oda '+r.number)?'broken':r.status}
 function hkInfo(r){return hkStates.find(x=>x[0]===hkStatus(r))||hkStates[0]}
@@ -204,7 +204,7 @@ function hotelStock(){
  const all=state.inventory;
  const critical=all.filter(i=>stockState(i).rank===0).length,low=all.filter(i=>stockState(i).rank===1).length;
  const average=all.reduce((n,i)=>n+Number(i.lead||4),0)/(all.length||1);
- const visible=all.filter(i=>(stockTab==='Tümü'||stockCategory(i)===stockTab)&&match(i.name,i.category)).slice().sort((a,b)=>stockState(a).rank-stockState(b).rank || a.stock/(a.min||1)-b.stock/(b.min||1));
+ const visible=all.filter(i=>(stockTab==='Tümü'||stockCategory(i)===stockTab)&&match(i.name,i.category)).slice().sort((a,b)=>stockTab==='Minibar' && (a.demo||b.demo) ? (stockExamples.findIndex(x=>x.id===a.id)===-1?100:stockExamples.findIndex(x=>x.id===a.id))-(stockExamples.findIndex(x=>x.id===b.id)===-1?100:stockExamples.findIndex(x=>x.id===b.id)) : stockState(a).rank-stockState(b).rank || a.stock/(a.min||1)-b.stock/(b.min||1));
  return osWrap('<div class="stock-screen"><div class="stock-stats">'+[
   ['Takip edilen kalem',all.length,'4 kategori'],
   ['Kritik eşik altında',critical,'Sipariş gerekli'],
@@ -249,7 +249,7 @@ function hkChecklist(){
  '<div class="ck-row"><span>'+esc(d.name)+'</span><div class="ck-switch" role="group" aria-label="'+esc(d.name)+'"><button class="'+(selected==='done'?'selected':'')+'" data-ck-choice="'+d.id+'" data-value="done" '+(entry.approved?'disabled':'')+'>Tamam</button><button class="'+(selected==='missing'?'selected':'')+'" data-ck-choice="'+d.id+'" data-value="missing" '+(entry.approved?'disabled':'')+'>Eksik</button></div></div>'+
  (selected==='missing'&&d.items?'<div class="ck-stock-note">Stok çıkış kaydı oluşturuldu: ana depodan 1 adet düşülecek. (Yerel demo)</div>':'')+
  (selected==='missing'&&d.device?'<div class="ck-stock-note ck-device"><span>Çalışmayan demirbaş için Teknik Servis kaydı oluşturun.</span><button class="os-btn" data-ck-repair="'+d.id+'">Arıza bildir</button></div>':'')}).join('');
- const logs=[...shiftStore,...exampleShift].slice().reverse().slice(0,6);
+ const logs=[...shiftStore,...exampleShift].slice(0,6);
  return osWrap('<div class="ck-layout"><section class="os-panel ck-main"><div class="ck-header"><div><h2>Oda '+esc(r.number)+' · Konaklamalı temizlik</h2><p>Gündüz vardiyası · Cansu Akgündüz</p></div><span class="ck-count">'+done+' / '+checklistDefs.length+' yapıldı</span></div>'+
  '<div class="ck-content"><div class="ck-room-select"><label>Kat<select id="ckFloor">'+[1,2,3,4].map(f=>'<option value="'+f+'" '+(Number(r.floor)===f?'selected':'')+'>Kat '+f+'</option>').join('')+'</select></label><label>Oda<select id="ckRoom">'+state.rooms.filter(x=>x.floor===r.floor).map(x=>'<option value="'+esc(x.number)+'" '+(x===r?'selected':'')+'>Oda '+esc(x.number)+' · '+hkInfo(x)[2]+'</option>').join('')+'</select></label><span class="ck-room-state">'+esc(hkInfo(r)[2])+'</span></div>'+
  '<div class="ck-progress"><span style="width:'+(done/checklistDefs.length*100)+'%"></span></div><div class="ck-infotip"><b>EKSİK Mİ, ARIZA MI?</b><p>Eksik veya bitmiş sarf malzeme: "Eksik" işaretleyin, stoktan otomatik düşer. Çalışmayan veya kırık demirbaş: arıza formu açın, Teknik Servis’e görev düşer.</p><small>Bu sürümde işlemler yalnızca tarayıcınızdaki demo verilerine işlenir.</small></div>'+rows+
