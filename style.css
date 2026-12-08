@@ -89,3 +89,77 @@ body,body.dark{background:#f3f2e9!important;color:#211e18!important}
 
 /* 84 oda: dört kat, her katta 21 oda */
 .hk-legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:14px 18px;margin-bottom:14px;font-size:12px}.hk-legend span{display:inline-flex;align-items:center;gap:5px}.hk-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}.hk-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,25%);gap:14px;align-items:start}.hk-board{padding:14px;display:grid;gap:12px}.hk-floor{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:8px}.hk-floor>b{font-size:12px;color:#75695d}.hk-rooms{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:4px}.hk-room{border:0;border-radius:8px;min-width:0;height:clamp(34px,4.1vw,57px);padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;font-size:clamp(9px,1vw,14px);line-height:1.2}.hk-room small{font-size:10px;font-weight:600;color:inherit}.hk-selected{outline:2px solid #ad674e;outline-offset:2px}.hk-available{background:#a9cbb0;color:#17251b}.hk-dirty{background:#791e25;color:white}.hk-cleaning{background:#ecd38b;color:#30271d}.hk-inspected{background:#805638;color:white}.hk-occupied{background:#cbc8b8;color:#211e18}.hk-broken{background:#211e18;color:white}.hk-tag{border-radius:20px;padding:5px 9px;font-size:11px}.hk-detail .os-body{display:grid;gap:10px;padding:14px}.hk-detail .os-head{padding:14px}.hk-actions{display:grid;gap:5px}.hk-actions .os-btn{text-align:left;padding:7px 10px;min-height:30px}.hk-actions .hk-current{border-color:#ad674e;background:#f6efd7}.hk-detail .hotel-detail{padding-bottom:7px}.hk-detail .os-btn{font-size:12px}body:has(.hk-layout) .topbar{padding:18px 28px!important;margin-bottom:14px!important}body:has(.hk-layout) .topbar h1{font-size:clamp(28px,3vw,42px)!important}@media(max-width:1100px){.hk-rooms{grid-template-columns:repeat(11,minmax(0,1fr))}.hk-room{height:34px}.hk-board{gap:8px}}@media(max-width:700px){.hk-layout{grid-template-columns:1fr}.hk-rooms{grid-template-columns:repeat(7,minmax(0,1fr))}.hk-room{font-size:12px}}
+
+
+/* Referans ekranı: Checklist — sol ana kart, sağ vardiya kaydı */
+.ck-layout{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(290px,1fr);gap:24px;align-items:start}
+.ck-main,.ck-log{border:1px solid #dedbd2!important;border-radius:22px!important;background:#fff!important;box-shadow:0 8px 22px rgba(38,32,23,.055)}
+.ck-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 28px;border-bottom:1px solid #e4e1d9}
+.ck-header h2{font-size:18px!important;font-family:inherit!important;line-height:1.3!important;color:#211e18!important;margin:0 0 4px!important;font-weight:600!important}
+.ck-header p{font-size:14px;color:#756f65;margin:0}
+.ck-count{border:1px solid #d6d2c6;background:#e9e5d9;color:#211e18;white-space:nowrap;border-radius:18px;padding:8px 15px;font-size:13px;font-weight:700}
+.ck-content{padding:22px 28px 0}
+.ck-room-select{display:flex;align-items:end;gap:12px;margin-bottom:18px}
+.ck-room-select label{color:#756f65;font-size:12px;font-weight:600;flex:1}
+.ck-room-select select{margin-top:6px;width:100%;background:#fff;border:1px solid #dedbd2;border-radius:10px;padding:10px;color:#211e18;font:inherit}
+.ck-room-state{padding:9px;border-radius:18px;background:#a9cbb0;white-space:nowrap;color:#211e18;font-weight:600;font-size:12px}
+.ck-progress{width:100%;height:10px;overflow:hidden;border-radius:20px;background:#e9e5d9;margin:2px 0 14px}
+.ck-progress span{display:block;height:100%;background:#ad674e;border-radius:20px;transition:width .18s}
+.ck-infotip{border:1px solid #ddd8ce;border-radius:17px;padding:18px;margin-bottom:27px;background:#f4f3ee;line-height:1.55}
+.ck-infotip b,.ck-section{font-size:12px;letter-spacing:.8px;font-weight:700;color:#756f65}
+.ck-infotip p{margin:5px 0 0;font-size:14px;color:#312d26}
+.ck-infotip small{display:block;margin-top:6px;color:#86796e}
+.ck-section{margin:23px 0 7px;padding:4px 0}
+.ck-row{min-height:74px;padding:12px 0;border-bottom:1px solid #e4e1d9;display:flex;align-items:center;justify-content:space-between;gap:16px;color:#211e18;font-size:16px}
+.ck-row>span{flex:1}
+.ck-switch{flex:none;border-radius:999px;background:#e9e5d9;display:inline-flex;align-items:center;padding:4px;gap:1px}
+.ck-switch button{border:0;border-radius:999px;background:transparent;color:#756f65;padding:13px 20px;min-width:83px;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.ck-switch button.selected{background:#fff;color:#211e18;box-shadow:0 2px 5px #5e4e3720}
+.ck-switch button:disabled{opacity:.7;cursor:default}
+.ck-stock-note{margin:12px 0 10px;padding:13px 16px;background:#f0d78e;border-radius:11px;color:#3c3126;font-size:14px;line-height:1.4}
+.ck-device{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ck-device .os-btn{font-size:13px;padding:9px 12px}
+.ck-footer{border-top:1px solid #e4e1d9;margin:20px -28px 0;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ck-footer span{font-size:13px;color:#756f65}
+.ck-footer .os-btn{background:#211e18!important;border-color:#211e18!important;color:white!important;padding:15px 22px;border-radius:12px}
+.ck-footer .os-btn:disabled{opacity:.4}
+.ck-log .os-head{padding:24px!important;font-size:17px}
+.ck-log-row{display:flex;align-items:center;gap:13px;width:100%;padding:19px 22px;background:white;color:#211e18;font:inherit;border:0;border-bottom:1px solid #e4e1d9;text-align:left;cursor:pointer}
+.ck-person{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ecd38b;color:#211e18;font-size:12px;font-weight:700;flex:none}
+.ck-log-copy{display:grid;gap:4px;flex:1;min-width:0}
+.ck-log-copy small{font-size:13px;color:#756f65;line-height:1.35}
+.ck-log .os-pill{font-size:12px;padding:6px 12px;white-space:nowrap}
+.ck-log-foot{margin:0;padding:24px;color:#756f65;font-size:14px;line-height:1.5}
+@media(max-width:1050px){.ck-layout{grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:15px}.ck-header,.ck-content{padding-left:18px;padding-right:18px}.ck-footer{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}.ck-switch button{padding:10px 12px;min-width:65px}}
+@media(max-width:790px){.ck-layout{grid-template-columns:1fr}.ck-row{font-size:14px}.ck-room-select{flex-wrap:wrap}.ck-log{width:100%}}
+
+/* Referans ekranı: Stok ve Tedarik */
+.stock-screen{display:grid;gap:24px;color:#211e18}
+.stock-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stock-stat{display:grid;gap:7px;padding:19px 22px!important;min-height:112px}
+.stock-stat small{color:#756f65;font-size:12px}
+.stock-stat strong{font-size:26px;font-weight:700;line-height:1.1}
+.stock-stat span{font-size:12px;color:#867b70}
+.stock-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stock-tabs{display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:5px;background:#e9e5d9}
+.stock-tabs button{border:0;background:transparent;border-radius:999px;padding:13px 22px;color:#776b60;font:600 15px inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
+.stock-tabs button.active{background:#fff;color:#211e18;box-shadow:0 3px 8px #51483c18}
+.stock-table-wrap{border:1px solid #dedbd2!important;border-radius:24px!important;background:#fff!important;overflow:hidden!important;box-shadow:0 8px 19px #3d34221a}
+.stock-table{border-collapse:collapse;width:100%;table-layout:fixed;background:white!important}
+.stock-table thead{background:#f5f4ef!important}
+.stock-table th{color:#786e64!important;font-size:12px!important;letter-spacing:.7px;font-weight:700!important;text-align:left!important;padding:16px 20px!important;border-bottom:1px solid #dedbd2!important}
+.stock-table th:nth-child(1){width:27%}.stock-table th:nth-child(2){width:12%}.stock-table th:nth-child(3){width:27%}.stock-table th:nth-child(4){width:10%}.stock-table th:nth-child(5){width:9%}.stock-table th:nth-child(6){width:15%}
+.stock-table td{padding:16px 20px!important;border-bottom:1px solid #e2ded7!important;font-size:15px!important;color:#756f65!important;vertical-align:middle!important}
+.stock-table tbody tr:last-child td{border-bottom:0!important}
+.stock-table td.stock-name{color:#211e18!important}
+.stock-table .stock-name b{font-weight:700;font-size:15px;color:#211e18}
+.stock-numbers{display:block;color:#433d35;font-size:15px}
+.stock-meter{margin-top:8px;height:9px;border-radius:99px;background:#e8e5dd;overflow:hidden}
+.stock-meter>span{display:block;height:100%;border-radius:99px;background:#ad674e}
+.stock-chip{display:block;text-align:center;min-width:85px;width:max-content;padding:7px 15px;border-radius:999px;color:#332e27;font-size:13px;font-weight:700}
+.stock-chip.enough{background:#a9cbb0}.stock-chip.low{background:#ecd38b}.stock-chip.critical{background:#efd0d0;color:#812b31}
+.stock-purchase{border:1px solid #d1cec4!important;border-radius:11px!important;padding:12px 15px!important;background:white!important;color:#211e18!important;font-weight:700!important;white-space:nowrap}
+.stock-purchase:hover{background:#f7f1df!important}.stock-empty{padding:28px!important;text-align:center!important}
+.stock-note{margin:-10px 4px 0;color:#867b70;font-size:12px}
+@media(max-width:1100px){.stock-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-table-wrap{overflow-x:auto!important}.stock-table{min-width:970px}.stock-tabs button{padding:11px 14px}}
+@media(max-width:700px){.stock-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-tabs{flex-wrap:wrap;border-radius:16px}.stock-tabs button{padding:8px 12px;font-size:12px}.stock-controls>.os-btn{font-size:12px}}
