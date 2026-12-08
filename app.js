@@ -95,7 +95,7 @@ if(!state.rooms.length)init84Rooms();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('Tarayıcı depolaması kullanılamıyor')}}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>String(Date.now())+'-'+Math.random().toString(36).slice(2,6);
-const labels={checklist:'Checklist',board:'Görev Panosu',dashboard:'Genel Bakış',schedule:'Durum Takibi',assign:'Görev Ata',housekeeping:'Housekeeping',tasks:'Görevler',repairs:'Arıza ve Bakım',inventory:'Stok & Envanter',complaints:'Şikayetler',notices:'Duyuru Panosu',lostFound:'Kayıp ve Bulunan',messages:'Mesajlar',settings:'Ayarlar'};
+const labels={checklist:'Checklist',board:'Görev Panosu',dashboard:'Genel Bakış',schedule:'Durum Takibi',assign:'Görev Ata',housekeeping:'Housekeeping',tasks:'Görevler',repairs:'Arıza ve Bakım',inventory:'Stok ve Tedarik',complaints:'Şikayetler',notices:'Duyuru Panosu',lostFound:'Kayıp ve Bulunan',messages:'Mesajlar',settings:'Ayarlar'};
 const navIconPaths={
  board:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
  dashboard:'<rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/>',
@@ -124,7 +124,7 @@ function toolbar(title,subtitle,button,action){return `<div class="toolbar"><div
 const statusLabels={todo:'Yapılacak',in_progress:'Devam Ediyor',review:'İncelemede',done:'Tamamlandı',open:'Açık',resolved:'Çözüldü',available:'Müsait',occupied:'Dolu',dirty:'Kirli',cleaning:'Temizleniyor',inspected:'Kontrol Edildi',unclaimed:'Sahibi Bekleniyor',owner_found:'Sahibi Bulundu',returned:'Teslim Edildi'};
 const st=s=>statusLabels[s]||s;
 const statusBadge=s=>`<span class="status ${esc(s)}">${esc(st(s))}</span>`;
-function render(){nav();$('pageTitle').textContent=labels[view];document.body.classList.toggle('board-mode',view==='board');$('pageSubtitle').textContent=view==='board'?'Otel operasyonlarınızı tek ekrandan takip edin':'';$('search').placeholder=view==='board'?'Görevlerde ara...':'Görev, oda, kayıt ara...';const fn={board:renderBoard,dashboard:renderDashboard,schedule:osSchedule,assign:osAssign,housekeeping:renderHousekeeping,checklist:hkChecklist,tasks:osTasks,repairs:hotelRepairs,inventory:renderInventory,complaints:hotelComplaints,notices:osNotices,lostFound:hotelLost,messages:osMessages,settings:renderSettings}[view];$('content').innerHTML=fn();osBind();hotelBind();document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openForm(b.dataset.add));document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,b.dataset.id,b.dataset.value));document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{if(view==='housekeeping')roomFilter=b.dataset.filter;else inventoryFilter=b.dataset.filter;render()});document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>roomDialog(b.dataset.room));document.querySelectorAll('[data-task]').forEach(b=>b.onclick=e=>{e.stopPropagation();taskDialog(b.dataset.task)});document.querySelectorAll('.task-card').forEach(card=>{card.ondragstart=e=>e.dataTransfer.setData('text/plain',card.dataset.task);card.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();taskDialog(card.dataset.task)}}});document.querySelectorAll('[data-drop]').forEach(lane=>{lane.ondragover=e=>e.preventDefault();lane.ondrop=e=>{e.preventDefault();const task=state.tasks.find(t=>t.id===e.dataTransfer.getData('text/plain'));if(task){task.status=lane.dataset.drop;save();render();toast('Görev taşındı')}}})}
+function render(){nav();$('pageTitle').textContent=labels[view];document.body.classList.toggle('board-mode',view==='board');$('pageSubtitle').textContent=view==='board'?'Otel operasyonlarınızı tek ekrandan takip edin':'';$('search').placeholder=view==='board'?'Görevlerde ara...':'Görev, oda, kayıt ara...';const fn={board:renderBoard,dashboard:renderDashboard,schedule:osSchedule,assign:osAssign,housekeeping:renderHousekeeping,checklist:hkChecklist,tasks:osTasks,repairs:hotelRepairs,inventory:hotelStock,complaints:hotelComplaints,notices:osNotices,lostFound:hotelLost,messages:osMessages,settings:renderSettings}[view];$('content').innerHTML=fn();osBind();hotelBind();ckBind();stockBind();document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openForm(b.dataset.add));document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,b.dataset.id,b.dataset.value));document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{if(view==='housekeeping')roomFilter=b.dataset.filter;else inventoryFilter=b.dataset.filter;render()});document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>roomDialog(b.dataset.room));document.querySelectorAll('[data-task]').forEach(b=>b.onclick=e=>{e.stopPropagation();taskDialog(b.dataset.task)});document.querySelectorAll('.task-card').forEach(card=>{card.ondragstart=e=>e.dataTransfer.setData('text/plain',card.dataset.task);card.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();taskDialog(card.dataset.task)}}});document.querySelectorAll('[data-drop]').forEach(lane=>{lane.ondragover=e=>e.preventDefault();lane.ondrop=e=>{e.preventDefault();const task=state.tasks.find(t=>t.id===e.dataTransfer.getData('text/plain'));if(task){task.status=lane.dataset.drop;save();render();toast('Görev taşındı')}}})}
 const match=(...xs)=>xs.some(x=>String(x??'').toLocaleLowerCase('tr').includes(query));
 function renderBoard(){
  const lanes=[['todo','Yapılacak','bed'],['in_progress','Devam Ediyor','bell'],['review','Kontrol Bekliyor','shield'],['done','Tamamlandı','check']];
@@ -162,7 +162,73 @@ function hkInfo(r){return hkStates.find(x=>x[0]===hkStatus(r))||hkStates[0]}
 function hkPick(n){hkSelected=String(n);render()}
 function hkChange(s){const r=state.rooms.find(x=>x.number===hkSelected);if(!r||hkStatus(r)==='broken')return;r.status=s;save();render()}
 function renderHousekeeping(){const rooms=state.rooms.filter(r=>r.floor>=1&&r.floor<=4);const r=rooms.find(x=>x.number===hkSelected)||rooms[0];if(!r)return '<p>Oda bulunamadı.</p>';hkSelected=r.number;const info=hkInfo(r);return osWrap('<div class="hk-legend os-panel">'+hkStates.map(([s,k,n])=>'<span><i class="hk-'+s+'"></i><b>'+k+'</b> '+n+' ('+rooms.filter(x=>hkStatus(x)===s).length+')</span>').join('')+'<b>'+rooms.length+' oda · 4 kat</b></div><div class="hk-layout"><section class="os-panel hk-board">'+[1,2,3,4].map(f=>'<div class="hk-floor"><b>Kat '+f+'</b><div class="hk-rooms">'+rooms.filter(x=>Number(x.floor)===f).sort((a,b)=>Number(a.number)-Number(b.number)).map(x=>{const [s,k,n]=hkInfo(x);return '<button class="hk-room hk-'+s+(x===r?' hk-selected':'')+'" aria-label="Oda '+esc(x.number)+', '+n+'" title="Oda '+esc(x.number)+' · '+n+'" onclick="hkPick('+Number(x.number)+')"><b>'+esc(x.number)+'</b><small>'+k+'</small></button>'}).join('')+'</div></div>').join('')+'</section><section class="os-panel hk-detail"><div class="os-head"><b>Oda '+esc(r.number)+'</b><span class="hk-tag hk-'+info[0]+'">'+info[2]+'</span></div><div class="os-body"><div class="hotel-detail os-row"><span>Oda tipi</span><b>'+esc(({Standard:'Standart',Suite:'Suit oda'})[r.type]||r.type)+'</b></div><div class="hotel-detail os-row"><span>Kat</span><b>'+r.floor+'. kat</b></div><b>Durumu güncelle</b><div class="hk-actions">'+hkStates.slice(0,5).map(([s,k,n])=>'<button class="os-btn '+(info[0]===s?'hk-current':'')+'" '+(info[0]==='broken'?'disabled':'')+' onclick="hkChange(\''+s+'\')">'+n+'</button>').join('')+'</div><button class="os-btn primary" style="width:100%" onclick="osGo(\'checklist\')">Checklist’i aç</button></div></section></div>')}
-function hkChecklist(){const r=state.rooms.find(x=>x.number===hkSelected)||state.rooms[0];if(!r)return '';return osWrap('<section class="os-panel"><div class="os-head"><b>Oda '+esc(r.number)+' · Temizlik kontrolü</b><button class="os-btn" onclick="osGo(\'housekeeping\')">Odalara dön</button></div><div class="os-body"><select aria-label="Oda seç" onchange="hkPick(this.value)">'+state.rooms.map(x=>'<option '+(x===r?'selected':'')+'>'+esc(x.number)+'</option>').join('')+'</select>'+r.checklist.map(x=>'<div class="hotel-detail os-row"><span>'+esc(x.name)+'</span><b>'+ (x.broken?'Hasarlı':x.missing?'Eksik':x.checked?'Tamam':'Bekliyor')+'</b></div>').join('')+'<button class="os-btn primary" onclick="roomDialog(\''+esc(r.number)+'\')">Checklist’i düzenle</button></div></section>')}
+
+/* Referans: oda bazlı Checklist, tamam/eksik seçimleri ve vardiya kaydı (yerel demo) */
+const checklistDefs=[
+ {id:'bed',name:'Yatak düzeni ve çarşaf',group:'ODA GENEL'},
+ {id:'bin',name:'Çöp kutusu boşaltıldı',group:'ODA GENEL'},
+ {id:'floor',name:'Yatak altı ve zemin temizliği',group:'ODA GENEL'},
+ {id:'window',name:'Pencere ve perde kontrolü',group:'ODA GENEL'},
+ {id:'shampoo',name:'Şampuan',group:'BANYO',items:['Şampuan']},
+ {id:'soap',name:'Sabun',group:'BANYO',items:['Sabun']},
+ {id:'paper',name:'Tuvalet kağıdı',group:'BANYO',items:['Tuvalet Kağıdı']},
+ {id:'towels',name:'Havlu sayısı (2 adet)',group:'BANYO',items:['Havlu']},
+ {id:'dryer',name:'Saç kurutma makinesi',group:'ODADAKİ DEMİRBAŞLAR',device:true},
+ {id:'minibar',name:'Minibar: su ve çikolata',group:'ODADAKİ DEMİRBAŞLAR',items:['Su','Çikolata']}
+];
+const checklistKey='aymira-checklist-front-v2',shiftKey='aymira-shift-front-v2';
+function localRead(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}}
+let checklistStore=localRead(checklistKey,{}),shiftStore=localRead(shiftKey,[]);
+const exampleShift=[{room:'203',by:'Cansu A.',time:'10:42',missing:[]},{room:'202',by:'Cansu A.',time:'10:05',missing:['Havlu']},{room:'118',by:'Eda A.',time:'09:30',missing:[]}];
+function checklistPersist(){try{localStorage.setItem(checklistKey,JSON.stringify(checklistStore));localStorage.setItem(shiftKey,JSON.stringify(shiftStore))}catch(e){toast('Tarayıcıya kaydedilemedi')}}
+function ckRoom(){return state.rooms.find(x=>x.number===hkSelected)||state.rooms[0]}
+function ckProgress(entry){return checklistDefs.filter(x=>entry.answers[x.id]==='done'||entry.answers[x.id]==='missing').length}
+function hkChecklist(){
+ const r=ckRoom();if(!r)return '<p>Oda bulunamadı.</p>';hkSelected=r.number;
+ const entry=checklistStore[r.number]||{answers:{},approved:false},done=ckProgress(entry),missing=checklistDefs.filter(x=>entry.answers[x.id]==='missing');
+ const rows=checklistDefs.map((d,i)=>{const selected=entry.answers[d.id]||'';return (i===0||checklistDefs[i-1].group!==d.group?'<div class="ck-section">'+d.group+'</div>':'')+
+ '<div class="ck-row"><span>'+esc(d.name)+'</span><div class="ck-switch" role="group" aria-label="'+esc(d.name)+'"><button class="'+(selected==='done'?'selected':'')+'" data-ck-choice="'+d.id+'" data-value="done" '+(entry.approved?'disabled':'')+'>Tamam</button><button class="'+(selected==='missing'?'selected':'')+'" data-ck-choice="'+d.id+'" data-value="missing" '+(entry.approved?'disabled':'')+'>Eksik</button></div></div>'+
+ (selected==='missing'&&d.items?'<div class="ck-stock-note">Stok çıkış kaydı oluşturuldu: ana depodan 1 adet düşülecek. (Yerel demo)</div>':'')+
+ (selected==='missing'&&d.device?'<div class="ck-stock-note ck-device"><span>Çalışmayan demirbaş için Teknik Servis kaydı oluşturun.</span><button class="os-btn" data-ck-repair="'+d.id+'">Arıza bildir</button></div>':'')}).join('');
+ const logs=[...shiftStore,...exampleShift].slice().reverse().slice(0,6);
+ return osWrap('<div class="ck-layout"><section class="os-panel ck-main"><div class="ck-header"><div><h2>Oda '+esc(r.number)+' · Konaklamalı temizlik</h2><p>Gündüz vardiyası · Cansu Akgündüz</p></div><span class="ck-count">'+done+' / '+checklistDefs.length+' yapıldı</span></div>'+
+ '<div class="ck-content"><div class="ck-room-select"><label>Kat<select id="ckFloor">'+[1,2,3,4].map(f=>'<option value="'+f+'" '+(Number(r.floor)===f?'selected':'')+'>Kat '+f+'</option>').join('')+'</select></label><label>Oda<select id="ckRoom">'+state.rooms.filter(x=>x.floor===r.floor).map(x=>'<option value="'+esc(x.number)+'" '+(x===r?'selected':'')+'>Oda '+esc(x.number)+' · '+hkInfo(x)[2]+'</option>').join('')+'</select></label><span class="ck-room-state">'+esc(hkInfo(r)[2])+'</span></div>'+
+ '<div class="ck-progress"><span style="width:'+(done/checklistDefs.length*100)+'%"></span></div><div class="ck-infotip"><b>EKSİK Mİ, ARIZA MI?</b><p>Eksik veya bitmiş sarf malzeme: "Eksik" işaretleyin, stoktan otomatik düşer. Çalışmayan veya kırık demirbaş: arıza formu açın, Teknik Servis’e görev düşer.</p><small>Bu sürümde işlemler yalnızca tarayıcınızdaki demo verilerine işlenir.</small></div>'+rows+
+ '<div class="ck-footer"><span>'+ (entry.approved?'Checklist onaylandı':done<checklistDefs.length?(checklistDefs.length-done)+' madde cevap bekliyor':missing.length+' eksik tespit edildi')+'</span><button class="os-btn primary" id="ckApprove" '+(done<checklistDefs.length||entry.approved?'disabled':'')+'>Checklist’i onayla</button></div></div></section>'+
+ '<aside class="os-panel ck-log"><div class="os-head"><b>Vardiya kaydı</b></div>'+logs.map(log=>'<button class="ck-log-row" data-ck-log="'+esc(log.room)+'"><span class="ck-person">'+esc(log.by.split(' ').map(x=>x[0]).join('').slice(0,2))+'</span><span class="ck-log-copy"><b>Oda '+esc(log.room)+'</b><small>'+esc(log.by)+' · '+esc(log.time)+' · '+(log.missing.length?log.missing.length+' eksik ('+esc(log.missing[0])+')':'eksik yok')+'</small></span><span class="os-pill '+(log.missing.length?'medium':'done')+'">'+(log.missing.length?'Eksik var':'Tamam')+'</span></button>').join('')+
+ '<p class="ck-log-foot">Vardiya değişiminde bilgi aktarmaya gerek kalmaz. Şikayet gelince hangi işi kimin yaptığı kayıtlıdır.</p></aside></div>');
+}
+function ckStockItem(label){
+ const term=label.toLocaleLowerCase('tr-TR');
+ return state.inventory.find(x=>x.name.toLocaleLowerCase('tr-TR').includes(term) && (term!=='su'||x.category==='Minibar'))||null;
+}
+function ckSet(id,value){
+ const room=ckRoom(),entry=checklistStore[room.number]||{answers:{},approved:false};
+ if(entry.approved)return;const d=checklistDefs.find(x=>x.id===id);if(!d)return;
+ const before=entry.answers[id],after=before===value?'':value;
+ if(d.items&&(before==='missing'||after==='missing')&&before!==after){
+  const delta=after==='missing'?-1:1;
+  for(const label of d.items){const item=ckStockItem(label);if(item){if(delta<0&&item.stock<1){toast(label+' stoğu sıfır; demo stok düşümü yapılamadı');continue}item.stock+=delta}}
+  save();
+ }
+ entry.answers[id]=after;checklistStore[room.number]=entry;checklistPersist();render();
+}
+function ckApprove(){
+ const room=ckRoom(),entry=checklistStore[room.number];if(!entry||entry.approved||ckProgress(entry)!==checklistDefs.length)return;
+ const missing=checklistDefs.filter(d=>entry.answers[d.id]==='missing').map(d=>d.name);
+ entry.approved=true;entry.approvedAt=new Date().toLocaleString('tr-TR');room.status='cleaning';
+ shiftStore.unshift({room:room.number,by:'Cansu A.',time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),missing});
+ checklistPersist();save();render();toast('Checklist onaylandı · Kontrol bekliyor (yerel demo)');
+}
+function ckBind(){
+ const floor=$('ckFloor'),room=$('ckRoom');
+ if(floor)floor.onchange=()=>{const target=state.rooms.find(x=>x.floor===Number(floor.value));if(target)hkPick(target.number)};
+ if(room)room.onchange=()=>hkPick(room.value);
+ document.querySelectorAll('[data-ck-choice]').forEach(b=>b.onclick=()=>ckSet(b.dataset.ckChoice,b.dataset.value));
+ document.querySelectorAll('[data-ck-log]').forEach(b=>b.onclick=()=>{hkSelected=b.dataset.ckLog;render()});
+ document.querySelectorAll('[data-ck-repair]').forEach(b=>b.onclick=()=>{const d=checklistDefs.find(x=>x.id===b.dataset.ckRepair);hotelForm('repair');const f=$('hotelForm');if(f){f.elements.location.value='Oda '+ckRoom().number;f.elements.product.value=d.name}});
+ if($('ckApprove'))$('ckApprove').onclick=ckApprove;
+}
 function table(headers,rows){return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${headers.length}" class="empty">Kayıt bulunamadı</td></tr>`}</tbody></table></div>`}
 function renderTasks(){return toolbar('Tüm Görevler','Görevleri yönet, durumlarını güncelle.','Yeni Görev','task')+table(['Görev','Atanan','Öncelik','Durum','İşlem'],state.tasks.filter(t=>match(t.title,t.assigned_to,t.code)).map(t=>`<tr><td><b>${esc(t.title)}</b><br><small>${esc(t.code)}</small></td><td>${esc(t.assigned_to)}</td><td>${esc(t.priority)}</td><td>${statusBadge(t.status)}</td><td><button class="tiny-btn" data-task="${esc(t.id)}">Düzenle</button></td></tr>`))}
 function renderRepairs(){return toolbar('Arızalar ve Bakım','Teknik servis talepleri ve bakım kayıtları.','Yeni Arıza','repair')+table(['Arıza','Konum','Öncelik','Durum','Bildiren','İşlem'],state.repairs.filter(r=>match(r.product,r.location,r.reported_by)).map(r=>`<tr><td><b>${esc(r.product)}</b></td><td>${esc(r.location)}</td><td>${esc(r.priority)}</td><td>${statusBadge(r.status)}</td><td>${esc(r.reported_by)}</td><td>${r.status!=='resolved'?`<button class="tiny-btn" data-act="resolveRepair" data-id="${esc(r.id)}">Çözüldü</button>`:'✓'}</td></tr>`))}
